@@ -1,7 +1,8 @@
+
 'use client'
 
 import { useState, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { useInView } from '@/hooks/useInView'
 
 const projects = [
@@ -17,6 +18,7 @@ const projects = [
     accentColor: 'rgba(255,59,0,0.15)',
     year: '2024',
     link: 'https://orderzhouse.com/',
+    videoLink: '',
   },
   {
     id: 2,
@@ -29,7 +31,8 @@ const projects = [
     color: '#00f5d4',
     accentColor: 'rgba(0,245,212,0.15)',
     year: '2025',
-    link: 'https://orderzhouse.com/',
+    link: 'https://heiasatdesign.com/',
+    videoLink: '',
   },
   {
     id: 3,
@@ -43,6 +46,7 @@ const projects = [
     accentColor: 'rgba(139,92,246,0.15)',
     year: '2025',
     link: 'https://istidamahlabs.com/',
+    videoLink: '',
   },
   {
     id: 4,
@@ -56,6 +60,7 @@ const projects = [
     accentColor: 'rgba(245,158,11,0.15)',
     year: '2025',
     link: 'https://noor-alhayat.com/',
+    videoLink: '',
   },
   {
     id: 5,
@@ -69,6 +74,7 @@ const projects = [
     accentColor: 'rgba(56,189,248,0.15)',
     year: '2024',
     link: 'https://dynifysolutions.com/',
+    videoLink: '',
   },
   {
     id: 6,
@@ -81,12 +87,12 @@ const projects = [
     color: '#10b981',
     accentColor: 'rgba(16,185,129,0.15)',
     year: '2025',
-    link: 'https://vimeo.com/1189148202?fl=tl&fe=ec',
-    videoLink: '',
+    link: '',
+    videoLink: 'https://vimeo.com/1189148202?fl=tl&fe=ec',
   },
   {
-    id: 6,
-    number: '06',
+    id: 7,
+    number: '07',
     title: 'Valeria Store',
     subtitle: 'E-Commerce Website',
     category: 'E-Commerce · Fashion · Modern Design',
@@ -95,12 +101,12 @@ const projects = [
     color: '#10b981',
     accentColor: 'rgba(16,185,129,0.15)',
     year: '2026',
-    link: 'https://vimeo.com/1189149688?fl=tl&fe=ec',
-    videoLink: '',
+    link: 'https://valeria-fashion.com/',
+    videoLink: 'https://vimeo.com/1189149688?fl=tl&fe=ec',
   },
   {
-    id: 7,
-    number: '07',
+    id: 8,
+    number: '08',
     title: 'MediaBuyer Pro',
     subtitle: 'Media Buying Management System',
     category: 'Media Buying · Ads · Analytics',
@@ -114,19 +120,28 @@ const projects = [
   },
 ]
 
-function ProjectCard({ project, index }: { project: typeof projects[0]; index: number }) {
+function ProjectCard({
+  project,
+  index,
+}: {
+  project: typeof projects[0]
+  index: number
+}) {
   const [hovered, setHovered] = useState(false)
-  const mousePos = useRef({ x: 0, y: 0 })
-  const cardRef = useRef<HTMLDivElement>(null)
+
+  const cardRef = useRef<HTMLAnchorElement>(null)
+
   const [tilt, setTilt] = useState({ x: 0, y: 0 })
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const rect = cardRef.current?.getBoundingClientRect()
+
     if (!rect) return
+
     const x = ((e.clientX - rect.left) / rect.width - 0.5) * 20
     const y = -((e.clientY - rect.top) / rect.height - 0.5) * 20
+
     setTilt({ x, y })
-    mousePos.current = { x, y }
   }
 
   const handleMouseLeave = () => {
@@ -134,25 +149,32 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
     setTilt({ x: 0, y: 0 })
   }
 
-  const handleClick = () => {
-    if (project.link) {
-      window.open(project.link, "_blank", "noopener,noreferrer")
-    }
-  }
-
   return (
-    <motion.div
+    <motion.a
       ref={cardRef}
+      href={project.link || undefined}
+      target={project.link ? '_blank' : undefined}
+      rel={project.link ? 'noopener noreferrer' : undefined}
+      aria-label={
+        project.link
+          ? `Visit ${project.title} website`
+          : `${project.title} - No website link available`
+      }
       initial={{ opacity: 0, y: 80 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-80px' }}
-      transition={{ duration: 0.9, delay: index * 0.15, ease: [0.76, 0, 0.24, 1] }}
+      transition={{
+        duration: 0.9,
+        delay: index * 0.15,
+        ease: [0.76, 0, 0.24, 1],
+      }}
       data-cursor="view"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={handleMouseLeave}
       onMouseMove={handleMouseMove}
-      onClick={handleClick}
-      className={`group relative ${project.link ? "cursor-pointer" : "cursor-default"}`}
+      className={`group relative block ${
+        project.link ? 'cursor-pointer' : 'cursor-default'
+      }`}
       style={{
         transformStyle: 'preserve-3d',
         transform: hovered
@@ -166,18 +188,31 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
       <div
         className="relative border border-ghost/10 overflow-hidden"
         style={{
-          background: hovered ? project.accentColor : 'rgba(240,238,232,0.02)',
-          borderColor: hovered ? project.color + '40' : 'rgba(240,238,232,0.1)',
+          background: hovered
+            ? project.accentColor
+            : 'rgba(240,238,232,0.02)',
+          borderColor: hovered
+            ? project.color + '40'
+            : 'rgba(240,238,232,0.1)',
           transition: 'all 0.5s cubic-bezier(0.76, 0, 0.24, 1)',
         }}
       >
         {/* Top bar */}
         <div className="flex items-center justify-between px-8 py-5 border-b border-ghost/10">
-          <span className="font-mono text-xs text-ghost/30 tracking-widest">{project.number}</span>
-          <span className="font-mono text-xs tracking-widest uppercase" style={{ color: project.color }}>
+          <span className="font-mono text-xs text-ghost/30 tracking-widest">
+            {project.number}
+          </span>
+
+          <span
+            className="font-mono text-xs tracking-widest uppercase"
+            style={{ color: project.color }}
+          >
             {project.category}
           </span>
-          <span className="font-mono text-xs text-ghost/30">{project.year}</span>
+
+          <span className="font-mono text-xs text-ghost/30">
+            {project.year}
+          </span>
         </div>
 
         {/* Main content */}
@@ -187,7 +222,11 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
               <h3 className="font-display text-[clamp(3rem,6vw,5rem)] leading-none text-ghost mb-2 group-hover:text-gradient-ember transition-all duration-500">
                 {project.title}
               </h3>
-              <p className="font-body text-ghost/50 text-lg mb-6">{project.subtitle}</p>
+
+              <p className="font-body text-ghost/50 text-lg mb-6">
+                {project.subtitle}
+              </p>
+
               <p className="font-body text-ghost/40 text-sm leading-relaxed max-w-lg">
                 {project.description}
               </p>
@@ -196,11 +235,19 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
             {/* Arrow */}
             <motion.div
               className="flex-shrink-0 w-16 h-16 border border-ghost/20 flex items-center justify-center"
-              animate={hovered ? { rotate: -45, borderColor: project.color } : { rotate: 0 }}
+              animate={
+                hovered
+                  ? { rotate: -45, borderColor: project.color }
+                  : { rotate: 0 }
+              }
               transition={{ duration: 0.4 }}
-              style={{ borderColor: hovered ? project.color : undefined }}
+              style={{
+                borderColor: hovered ? project.color : undefined,
+              }}
             >
-              <span className="text-2xl text-ghost/50 group-hover:text-ghost transition-colors">→</span>
+              <span className="text-2xl text-ghost/50 group-hover:text-ghost transition-colors">
+                →
+              </span>
             </motion.div>
           </div>
 
@@ -225,9 +272,14 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
         {/* Hover shimmer line */}
         <motion.div
           className="absolute bottom-0 left-0 h-0.5"
-          style={{ background: `linear-gradient(90deg, ${project.color}, transparent)` }}
+          style={{
+            background: `linear-gradient(90deg, ${project.color}, transparent)`,
+          }}
           animate={{ width: hovered ? '100%' : '0%' }}
-          transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+          transition={{
+            duration: 0.6,
+            ease: [0.76, 0, 0.24, 1],
+          }}
         />
 
         {/* Background glow */}
@@ -240,7 +292,7 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
           transition={{ duration: 0.4 }}
         />
       </div>
-    </motion.div>
+    </motion.a>
   )
 }
 
@@ -248,7 +300,11 @@ export function WorkSection() {
   const { ref, inView } = useInView()
 
   return (
-    <section id="work" className="section-pad" ref={ref as React.RefObject<HTMLElement>}>
+    <section
+      id="work"
+      className="section-pad"
+      ref={ref as React.RefObject<HTMLElement>}
+    >
       <div className="container-custom">
         {/* Header */}
         <div className="flex items-end justify-between mb-20 flex-wrap gap-8">
@@ -261,15 +317,21 @@ export function WorkSection() {
             >
               Selected Work
             </motion.p>
+
             <motion.h2
               className="font-display text-[clamp(4rem,8vw,8rem)] leading-none text-ghost"
               initial={{ opacity: 0, y: 60 }}
               animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.9, delay: 0.1, ease: [0.76, 0, 0.24, 1] }}
+              transition={{
+                duration: 0.9,
+                delay: 0.1,
+                ease: [0.76, 0, 0.24, 1],
+              }}
             >
               PROJECTS
             </motion.h2>
           </div>
+
           <motion.a
             href="#"
             className="font-mono text-xs tracking-widest text-ghost/40 hover:text-ghost transition-colors hover-underline uppercase"
@@ -284,7 +346,11 @@ export function WorkSection() {
         {/* Project grid */}
         <div className="space-y-6">
           {projects.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={index}
+            />
           ))}
         </div>
       </div>
